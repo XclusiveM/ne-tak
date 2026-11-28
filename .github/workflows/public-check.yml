@@ -1,0 +1,20 @@
+name: Public release check
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check new commits and public index
+        env:
+          PUBLIC_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 tools/check_public_git.py --base "$PUBLIC_BASE" --head "$(git rev-parse HEAD)"
+      - name: Check Pages artifact
+        run: python3 tools/stage_pages.py --verify-index "$RUNNER_TEMP/ne-tak-pages"
